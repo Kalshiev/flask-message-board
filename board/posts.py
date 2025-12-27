@@ -3,7 +3,9 @@ from flask import (
     render_template,
     redirect,
     request,
-    url_for
+    url_for,
+    flash,
+    current_app
 )
 
 from board.database import get_db
@@ -23,7 +25,11 @@ def create():
                 (author, message),
             )
             db.commit()
+            current_app.logger.info(f"New post by {author}")
+            flash(f"Thanks for posting!, {author}", category="success")
             return redirect(url_for("posts.posts"))
+        else:
+            flash("You need to post a message", category="error")
         
     return render_template("posts/create.html")
 
